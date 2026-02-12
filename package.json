@@ -1,0 +1,49 @@
+{
+  "name": "@catalyst-team/twitter-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP (Model Context Protocol) server for Twitter data via twitterapi.io",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "twitter-mcp": "./dist/server.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/server.js",
+    "mcp": "node dist/server.js",
+    "mcp:dev": "tsx src/server.ts"
+  },
+  "keywords": [
+    "twitter",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "social-media",
+    "claude",
+    "anthropic"
+  ],
+  "author": "Catalyst Team",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}
