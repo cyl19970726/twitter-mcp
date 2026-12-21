@@ -10,7 +10,10 @@
  *   node dist/server.js
  *
  * Configuration via environment variables:
- *   - TWITTER_API_KEY: API key for twitterapi.io (required)
+ *   - Default: TWITTER_API_KEY for twitterapi.io (discontinued).
+ *   - For get_tweet and search_tweets only, explicitly set TWITTER_PROVIDER=blipbird
+ *     and BLIPBIRD_API_KEY. Each lookup or search page can incur a charge.
+ *     Unset TWITTER_PROVIDER and restart to restore the original tool set.
  */
 
 import 'dotenv/config';
@@ -21,9 +24,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-import { TwitterClient } from './client.js';
-import { allToolDefinitions } from './tools/index.js';
-import { createMcpHandler } from './index.js';
+import { serverTools } from './server-tools.js';
 
 // Server metadata
 const SERVER_NAME = 'twitter-mcp';
@@ -45,27 +46,13 @@ function createServer(): Server {
     }
   );
 
-  // Get API key from environment
-  const apiKey = process.env.TWITTER_API_KEY;
-
-  if (!apiKey) {
-    console.error('ERROR: TWITTER_API_KEY environment variable is required');
-    console.error('Get your API key from https://twitterapi.io');
-    process.exit(1);
-  }
-
-  // Initialize Twitter client
-  const client = new TwitterClient({ apiKey });
-
-  console.error(`Twitter API client initialized`);
-
-  // Create the tool handler
-  const handler = createMcpHandler(client);
+  const { tools, handler } = serverTools(process.env);
+  console.error(`Available tools: ${tools.length}`);
 
   // Register list tools handler
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     return {
-      tools: allToolDefinitions.map((tool) => ({
+      tools: tools.map((tool) => ({
         name: tool.name,
         description: tool.description,
         inputSchema: tool.inputSchema,
@@ -150,7 +137,6 @@ async function main(): Promise<void> {
 
   // Log to stderr (stdout is reserved for MCP protocol)
   console.error(`${SERVER_NAME} v${SERVER_VERSION} started`);
-  console.error(`Available tools: ${allToolDefinitions.length}`);
 }
 
 // Run the server
